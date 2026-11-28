@@ -8,6 +8,7 @@ import { BindingService } from '@slickgrid-universal/binding';
  *    2.1 you can add the "innerhtml.bind" but only if the variable is associated to an element that can trigger a value change on the variable
  */
 export class Renderer {
+  private static _nextViewModelId = 0;
   private _className = '';
   private _viewModel: any;
   private _observers: BindingService[] = [];
@@ -46,8 +47,10 @@ export class Renderer {
   }
 
   loadViewModel(module: any): any {
-    this._className = this.getModuleClassName(module);
-    this._viewModel = module?.name ? new module() : new module[this._className]();
+    const moduleClassName = this.getModuleClassName(module);
+    this._viewModel = module?.name ? new module() : new module[moduleClassName]();
+    // Class names can collide across independently minified production chunks.
+    this._className = `__demoViewModel${++Renderer._nextViewModelId}`;
     if (this._className) {
       (window as any)[this._className] = this._viewModel;
       return this._viewModel;
